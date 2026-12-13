@@ -34,6 +34,8 @@
 %left '-' '+'
 %left '*' '/'
 %precedence NOT NEG
+%precedence IFX
+%precedence ELSE
 
 %% /* Grammar rules and actions follow. */
 
@@ -52,12 +54,19 @@ block:
 ;
 
 statement:
-    INTEGER VAR '=' exp ';'             { $$ = mk_sym(N_DECL, $2, $4); }
+    INTEGER VAR '=' exp ';'             { 
+                                            if ($2->is_declared) {
+                                                yyerror("variable redeclared");
+                                                YYABORT;
+                                            }
+                                            $2->is_declared = 1;
+                                            $$ = mk_sym(N_DECL, $2, $4);        
+                                        }
 |   VAR '=' exp ';'                     { $$ = mk_sym(N_ASSIGN, $1, $3); }
 |   PRINT exp ';'                       { $$ = mk(N_PRINT, $2, NULL, NULL); }
 |   GET VAR ';'                         { $$ = mk_sym(N_GET, $2, NULL); }
 |   EXIT ';'                            { $$ = mk(N_EXIT, NULL, NULL, NULL); }
-|   IF '(' exp ')' block                { $$ = mk(N_IF, $3, $5, NULL); }
+|   IF '(' exp ')' block %prec IFX      { $$ = mk(N_IF, $3, $5, NULL); }
 |   IF '(' exp ')' block ELSE block     { $$ = mk(N_IF, $3, $5, $7); }
 |   WHILE '(' exp ')' block             { $$ = mk(N_WHILE, $3, $5, NULL); }
 ;

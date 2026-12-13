@@ -7,6 +7,7 @@ struct symrec {
     char* name;
     int type; // type of symbol: currently only VAR
     int is_set;
+    int is_declared;
     union {
         int var;
     } value;

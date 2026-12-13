@@ -14,6 +14,7 @@ symrec* putsym(char const *name, int sym_type)
     res->type = sym_type;
     res->value.var = 0;
     res->is_set = 0;
+    res->is_declared = 0;
     res->next = sym_table;
     sym_table = res;
     return res;

@@ -1,4 +1,5 @@
 INTEGER apple = 3;
+INTEGER apple = 2;
 IF (apple == 3) {
     INTEGER banana = 4;
 }
