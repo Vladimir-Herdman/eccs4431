@@ -30,7 +30,7 @@
 %left AND
 %left EQUAL NOTEQUAL
 %left LESSTHAN GREATERTHAN LESSTHANEQUAL GREATERTHANEQUAL
-%precedence '=' /* TODO: check back here if assignment/boolean equal issues */
+%precedence '='
 %left '-' '+'
 %left '*' '/'
 %precedence NOT NEG
@@ -48,6 +48,7 @@ statements:
 
 block:
     '{' statements '}'      { $$ = $2; }
+|   statement               { $$ = $1; }
 ;
 
 statement:
