@@ -5,8 +5,9 @@
 #include <string.h>
 
 
-symrec *
-putsym (char const *name, int sym_type)
+symrec* sym_table = NULL;
+
+symrec* putsym (char const *name, int sym_type)
 {
     symrec *res = (symrec *) malloc(sizeof(symrec));
     res->name = strdup(name);
@@ -18,8 +19,7 @@ putsym (char const *name, int sym_type)
     return res;
 }
 
-symrec *
-getsym (char const *name)
+symrec* getsym (char const *name)
 {
     for (symrec *p = sym_table; p; p = p->next)
         if (strcmp(p->name, name) == 0)

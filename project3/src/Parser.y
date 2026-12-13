@@ -1,138 +1,86 @@
 %{
     #include <stdio.h>
-    int yylex (void);
-    void yyerror (char const *);
+    #include <stdlib.h>
+    #include <parser.tab.h>
+
+    int yylex(void);
+    void yyerror(char const *);
+    extern FILE *yyin;
+    extern int yylineno;
+
+    static node *program;
 %}
 
 %code requires {
     #include "symrec.h"
+    #include "ast.h"
 }
 
 %define api.value.type union /* Generate YYSTYPE from these types: */
-%token EXIT
-%token INTEGER
+%token EXIT INTEGER PRINT GET IF ELSE WHILE
 %token EQUAL NOTEQUAL LESSTHAN GREATERTHAN LESSTHANEQUAL GREATERTHANEQUAL
-%token AND OR
-%token NOT
+%token AND OR NOT
 %token <int> NUM /* Language Project 3 specification says use only integers. */
 %token <symrec*> VAR
-%nterm <int> exp
+%nterm <node*> statements statement block exp
 
-%precedence '='
+%left OR
+%left AND
+%left EQUAL NOTEQUAL
+%left LESSTHAN GREATERTHAN LESSTHANEQUAL GREATERTHANEQUAL
+%precedence '=' /* TODO: check back here if assignment/boolean equal issues */
 %left '-' '+'
 %left '*' '/'
-%precedence NEG /* negation: unary minus */
+%precedence NOT NEG
 
 %% /* Grammar rules and actions follow. */
 
 input:
-    %empty
-|   input line
+     statements     { program = $1; }
 ;
 
-line:
-    eol
-|   exp eol
-|   error eol      { yyerrok; }
-|   EXIT ';' eol   { YYACCEPT; }
+statements:
+    %empty                  { $$ = NULL; }
+|   statements statement    { $$ = mk(N_SEQ, $1, $2, NULL); }
 ;
 
-eol:
-    '\n'
+block:
+    '{' statements '}'      { $$ = $2; }
+;
+
+statement:
+    INTEGER VAR '=' exp ';'             { $$ mk_sym(N_DECL, $2, $4); }
+|   VAR '=' exp ';'                     { $$ = mk_sym(N_ASSIGN, $1, $3); }
+|   PRINT VAR ';'                       { $$ = mk(N_PRINT, $2, NULL, NULL); }
+|   GET VAR ';'                         { $$ = mk_sym(N_GET, $2, NULL); }
+|   EXIT ';'                            { $$ = mk(N_EXIT, NULL, NULL, NULL); }
+|   IF '(' exp ')' block                { $$ = mk(N_IF, $3, $5, NULL); }
+|   IF '(' exp ')' block ELSE block     { $$ = mk(N_IF, $3, $5, $7); }
+|   WHILE '(' exp ')' block             { $$ = mk(N_WHILE, $3, $5, NULL); }
 ;
 
 exp:
-    NUM
-|   TYPE VAR '=' exp    { $$ = $3; $1->value.var = $3; $1->is_set = 1; }
-|   exp '+' exp         { $$ = $1 + $3; }
-|   exp '-' exp         { $$ = $1 - $3; }
-|   exp '*' exp         { $$ = $1 * $3; }
-|   exp '/' exp         { $$ = $1 / $3; }
-|   '-' exp %prec NEG   { $$ = -$2; }
-|   exp AND exp         { $$ = $1 && $3 }
-|   exp OR exp          { $$ = $1 || $3 }
-|   NOT exp             { $$ = !$1; }
-|   '(' exp ')'         { $$ = $2; }
+    NUM                         { $$ = mk_num($1); }
+|   VAR                         { $$ = mk_sym(N_VAR, $1, NULL); }
+|   exp '+' exp                 { $$ = mk_binop('+', $1, $3); }
+|   exp '-' exp                 { $$ = mk_binop('-', $1, $3); }
+|   exp '*' exp                 { $$ = mk_binop('*', $1, $3); }
+|   exp '/' exp                 { $$ = mk_binop('/', $1, $3); }
+|   exp EQUAL exp               { $$ = mk_binop(EQUAL, $1, $3); }
+|   exp NOTEQUAL exp            { $$ = mk_binop(NOTEQUAL, $1, $3); }
+|   exp LESSTHAN exp            { $$ = mk_binop(LESSTHAN, $1, $3); }
+|   exp GREATERTHAN exp         { $$ = mk_binop(GREATERTHAN, $1, $3); }
+|   exp LESSTHANEQUAL exp       { $$ = mk_binop(LESSTHANEQUAL, $1, $3); }
+|   exp GREATERTHANEQUAL exp    { $$ = mk_binop(GREATERTHANEQUAL, $1, $3); }
+|   exp AND exp                 { $$ = mk_binop(AND, $1, $3); }
+|   exp OR exp                  { $$ = mk_binop(OR, $1, $3); }
+|   '-' exp %prec NEG           { $$ = mk(N_NEG, $2, NULL, NULL); }
+|   NOT exp                     { $$ = mk(N_NOT, $2, NULL, NULL); }
+|   '(' exp ')'                 { $$ = $2; }
 ;
 
 %%
 
-        // {
-        //     if (!$1->is_set) {
-        //         fprintf(stderr, "'%s' is uninitialized.\n", $1->name);
-        //         YYERROR;
-        //     }
-        //     $$ = $1->value.var;
-        // }
-
 void yyerror(char const *s) {
-    fprintf(stderr, "Error: %s\n", s);
+    fprintf(stderr, "Line %d: %s\n", yylineno, s);
 }
-
-// int yylex(void)
-// {
-//     int c = getchar ();
-//
-//     /* Ignore white space, get first nonwhite character. */
-//     while (c == ' ' || c == '\t')
-//         c = getchar();
-//
-//     if (c == EOF)
-//         return YYEOF;
-//
-//     /* Char starts a number => parse the number. */
-//     if (c == '.' || isdigit (c))
-//     {
-//         ungetc(c, stdin);
-//         if (scanf("%lf", &yylval.NUM) != 1)
-//             abort();
-//         return NUM;
-//     }
-//
-//     /* Char starts an identifier => read the name. */
-//     if (isalpha(c))
-//     {
-//         static ptrdiff_t bufsize = 0;
-//         static char *symbuf = 0;
-//         ptrdiff_t i = 0;
-//         do {
-//             /* If buffer is full, make it bigger. */
-//             if (bufsize <= i) {
-//                 bufsize = 2 * bufsize + 40;
-//                 symbuf = realloc(symbuf, (size_t)bufsize);
-//             }
-//             /* Add this character to the buffer. */
-//             symbuf[i++] = (char)c;
-//             /* Get another character. */
-//             c = getchar ();
-//         }
-//         while (isalnum(c));
-//
-//         ungetc (c, stdin);
-//         symbuf[i] = '\0';
-//         symrec *s = getsym(symbuf);
-//
-//         if (strcmp(symbuf, "exit") == 0)
-//             return EXIT;
-//
-//         if (!s)
-//             s = putsym(symbuf, VAR);
-//         if (s->type == VAR)
-//             yylval.VAR = s; /* or yylval.FUN = s. */
-//         else
-//             yylval.FUN = s; /* or yylval.FUN = s. */
-//         return s->type;
-//     }
-//
-//     /* Any other character is a token by itself. */
-//     return c;
-// }
-
-// int main(int argc, char const* argv[]) {
-//     init_table();
-//
-//     int result = yyparse();
-//     free_table();
-//
-//     return result;
-// }
