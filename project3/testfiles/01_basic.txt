@@ -1,0 +1,9 @@
+INTEGER x = 3;
+PRINT x;
+INTEGER y = x + 5; //trailing comment
+PRINT y;
+PRINT x;
+IF (x != y) {
+    INTEGER z = x + y;
+}
+PRINT z; //should print, all variables in global scope.

@@ -1,0 +1,2 @@
+PRINT 1;
+INTEGER x = 4 @ 2;

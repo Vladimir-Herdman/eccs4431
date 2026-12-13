@@ -22,6 +22,8 @@ ID      [a-zA-Z][a-zA-Z0-9]*
 "IF"            { return IF; }
 "ELSE"          { return ELSE; }
 "WHILE"         { return WHILE; }
+"true"          { yylval.NUM = 1; return NUM; }
+"false"         { yylval.NUM = 0; return NUM; }
 
 {ID}            {
                     symrec *s = getsym(yytext);
@@ -40,7 +42,7 @@ ID      [a-zA-Z][a-zA-Z0-9]*
 ">="            { return GREATERTHANEQUAL; }
 "&"             { return AND; }
 "||"            { return OR; }
-"~"             { return NOT; }
+"!"             { return NOT; }
 
 .               { return yytext[0]; }
 

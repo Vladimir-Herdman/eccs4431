@@ -1,0 +1,18 @@
+INTEGER x = 20;
+IF (x == 20 & !(x < 0)) {
+    PRINT 1;
+} ELSE {
+    PRINT 99;
+}
+IF (x != 20 || x <= 0) {
+    PRINT 99;
+}
+ELSE
+    PRINT 2;
+WHILE (x > 0) {
+    INTEGER next = x + 1; //declared once, run twice: not a redeclaration
+    PRINT x;
+    PRINT next;
+    x = x - 10;
+}
+PRINT x >= 1;

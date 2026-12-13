@@ -1,8 +1,0 @@
-INTEGER apple = 3;
-INTEGER apple = 2;
-IF (apple == 3) {
-    INTEGER banana = 4;
-}
-//PRINT banana;
-PRINT 3 / 2; //this is a comment for an additoinal line
-PRINT 3 / 0;//here's another comment

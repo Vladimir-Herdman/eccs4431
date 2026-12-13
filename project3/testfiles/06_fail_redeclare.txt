@@ -1,0 +1,4 @@
+INTEGER x = 1;
+PRINT x;
+INTEGER x = 2;
+PRINT x;

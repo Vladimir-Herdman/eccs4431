@@ -1,0 +1,11 @@
+IF (true) {
+    PRINT 1;
+} ELSE {
+    PRINT 0;
+}
+
+IF (!true) {
+    PRINT 1;
+} ELSE {
+    PRINT 0;
+}
