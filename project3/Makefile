@@ -52,7 +52,7 @@ $(PARSERC): $(PARSER) $(LEXERC)
 $(LEXERC): $(LEXER)
 	@mkdir -p $(GEN_DIR)
 	@printf '  $(YELLOW)Generating Lexer$(NC): flex %s\n' $(LEXER)
-	@flex $(LEXER)
+	@flex -Cfe $(LEXER)
 	@mv *.c *.h $(GEN_DIR)
 
 #Commands

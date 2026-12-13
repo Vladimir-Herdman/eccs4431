@@ -7,6 +7,7 @@
 #include "Lexer.h"
 
 #include <stdio.h>
+#include "symrec.h"
 
 int yyparse(SExpression **expression, yyscan_t scanner);
 
@@ -47,6 +48,15 @@ int evaluate(SExpression *e)
         default:
             /* should not be here */
             return 0;
+    }
+}
+
+static void free_table(void) {
+    while (sym_table) {
+        symrec* res = sym_table->next;
+        free(sym_table->name);
+        free(sym_table);
+        sym_table = res;
     }
 }
 
