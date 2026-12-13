@@ -8,7 +8,7 @@ SRC_DIRS := src
 LEXER := $(shell find $(SRC_DIRS) -name '*.l') 
 LEXERC := $(patsubst %.l,%.c,$(patsubst $(SRC_DIRS)/%,$(GEN_DIR)/%,$(LEXER)))
 PARSER := $(shell find $(SRC_DIRS) -name '*.y') 
-PARSERC := $(patsubst %.y,%.c,$(patsubst $(SRC_DIRS)/%,$(GEN_DIR)/%,$(PARSER)))
+PARSERC := $(patsubst %.y,%.tab.c,$(patsubst $(SRC_DIRS)/%,$(GEN_DIR)/%,$(PARSER)))
 
 SRC := $(shell find $(SRC_DIRS) -name '*.c') $(LEXERC) $(PARSERC)
 OBJS := $(SRC:%=$(BUILD_DIR)/%.o)
@@ -45,8 +45,8 @@ $(BUILD_DIR)/%.c.o: %.c
 
 $(PARSERC): $(PARSER) $(LEXERC)
 	@mkdir -p $(GEN_DIR)
-	@printf '  $(YELLOW)Generating Parser$(NC): bison %s\n' $(PARSER)
-	@bison $(PARSER)
+	@printf '  $(YELLOW)Generating Parser$(NC): bison -d %s\n' $(PARSER)
+	@bison -d $(PARSER)
 	@mv *.c *.h $(GEN_DIR)
 
 $(LEXERC): $(LEXER)

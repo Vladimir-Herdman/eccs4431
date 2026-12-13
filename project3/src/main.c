@@ -1,71 +1,30 @@
-/*
- * main.c file
- */
-
-#include "Expression.h"
-#include "Parser.h"
-#include "Lexer.h"
-
 #include <stdio.h>
-#include "symrec.h"
+#include "parser.tab.h"
+#include "lexer.h"
+#include "ast.h"
 
-int yyparse(SExpression **expression, yyscan_t scanner);
 
-SExpression *getAST(const char *expr)
+extern FILE* yyin;
+
+
+int main(int argc, char *argv[])
 {
-    SExpression *expression;
-    yyscan_t scanner;
-    YY_BUFFER_STATE state;
-
-    if (yylex_init(&scanner)) {
-        /* could not initialize */
-        return NULL;
+    if (argc != 2) {
+        fprintf(stderr, "usage: %s filename\n", argv[0]);
+        return 1;
     }
 
-    state = yy_scan_string(expr, scanner);
-
-    if (yyparse(&expression, scanner)) {
-        /* error parsing */
-        return NULL;
+    yyin = fopen(argv[1], "r");
+    if (!yyin) {
+        perror(argv[1]);
+        return 1;
     }
 
-    yy_delete_buffer(state, scanner);
+    int result = yyparse();
+    fclose(yyin);
+    if (result == 0)
+        exec(program);
 
-    yylex_destroy(scanner);
-
-    return expression;
-}
-
-int evaluate(SExpression *e)
-{
-    switch (e->type) {
-        case eVALUE:
-            return e->value;
-        case eMULTIPLY:
-            return evaluate(e->left) * evaluate(e->right);
-        case eADD:
-            return evaluate(e->left) + evaluate(e->right);
-        default:
-            /* should not be here */
-            return 0;
-    }
-}
-
-static void free_table(void) {
-    while (sym_table) {
-        symrec* res = sym_table->next;
-        free(sym_table->name);
-        free(sym_table);
-        sym_table = res;
-    }
-}
-
-int main(void)
-{
-    char test[] = " 4 + 2*10 + 3*( 5 + 1 )";
-    SExpression *e = getAST(test);
-    int result = evaluate(e);
-    printf("Result of '%s' is %d\n", test, result);
-    deleteExpression(e);
-    return 0;
+    free_node(program);
+    return result;
 }

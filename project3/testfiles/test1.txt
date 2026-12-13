@@ -1,0 +1,9 @@
+INTEGER x = 3;
+PRINT x;
+PRINT x + 3;
+PRINT x - 5;
+x = 100;
+WHILE (x > 0) {
+    PRINT x;
+    x = x - 10;
+}

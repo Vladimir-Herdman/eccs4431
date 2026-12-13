@@ -95,6 +95,7 @@ void exec(Node* n) {
             break;
         case N_GET:
             require_declared(n->sym);
+            printf("enter value for %s: ", n->sym->name);
             if (scanf("%d", &n->sym->value.var) != 1)
                 die("expected an integer for", n->sym->name);
             break;

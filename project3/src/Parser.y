@@ -5,15 +5,17 @@
 
     int yylex(void);
     void yyerror(char const *);
-    extern FILE *yyin;
+    extern FILE* yyin;
     extern int yylineno;
-
-    static node *program;
 %}
 
 %code requires {
     #include "symrec.h"
     #include "ast.h"
+}
+
+%code provides {
+    extern Node* program;
 }
 
 %define api.value.type union /* Generate YYSTYPE from these types: */
@@ -22,7 +24,7 @@
 %token AND OR NOT
 %token <int> NUM /* Language Project 3 specification says use only integers. */
 %token <symrec*> VAR
-%nterm <node*> statements statement block exp
+%nterm <Node*> statements statement block exp
 
 %left OR
 %left AND
@@ -49,9 +51,9 @@ block:
 ;
 
 statement:
-    INTEGER VAR '=' exp ';'             { $$ mk_sym(N_DECL, $2, $4); }
+    INTEGER VAR '=' exp ';'             { $$ = mk_sym(N_DECL, $2, $4); }
 |   VAR '=' exp ';'                     { $$ = mk_sym(N_ASSIGN, $1, $3); }
-|   PRINT VAR ';'                       { $$ = mk(N_PRINT, $2, NULL, NULL); }
+|   PRINT exp ';'                       { $$ = mk(N_PRINT, $2, NULL, NULL); }
 |   GET VAR ';'                         { $$ = mk_sym(N_GET, $2, NULL); }
 |   EXIT ';'                            { $$ = mk(N_EXIT, NULL, NULL, NULL); }
 |   IF '(' exp ')' block                { $$ = mk(N_IF, $3, $5, NULL); }
@@ -80,6 +82,8 @@ exp:
 ;
 
 %%
+
+Node* program = NULL;
 
 void yyerror(char const *s) {
     fprintf(stderr, "Line %d: %s\n", yylineno, s);
