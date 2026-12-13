@@ -8,3 +8,7 @@ Their Setup:
 
 Potential ideas:
 - [lexer](http://alumni.cs.ucr.edu/~lgao/teaching/calc/calc.lex) - line number where error occurred, look for newline counting.
+
+Docker
+1) `docker build -t project3 .`
+2) `docker run --rm project3`

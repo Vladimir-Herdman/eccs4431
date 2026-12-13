@@ -18,7 +18,7 @@ INC_DIRS := $(shell find $(SRC_DIRS) -type d)
 INC_FLAGS := $(addprefix -I,$(INC_DIRS)) -Ibuild/gen
 
 CC := clang
-CFLAGS := $(INC_FLAGS) -MMD -MP -std=c23 -O3 -Wall -Wextra
+CFLAGS := $(INC_FLAGS) -MMD -MP -std=c23 -O3 -Wall -Wextra --std=c23
 LDLIBS :=
 LDFLAGS :=
 CDEFS :=
