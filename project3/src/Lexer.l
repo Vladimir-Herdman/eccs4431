@@ -4,7 +4,7 @@
 %}
 
 %option warn nodefault
-%option noyywrap never-interactive
+%option noyywrap never-interactive yylineno
 %option outfile="lexer.c" header-file="lexer.h"
 
 DIGIT   [0-9]
