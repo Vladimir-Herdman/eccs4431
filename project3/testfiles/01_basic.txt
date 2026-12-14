@@ -7,3 +7,7 @@ IF (x != y) {
     INTEGER z = x + y;
 }
 PRINT z; //should print, all variables in global scope.
+WHILE (x >= 0) {
+    PRINT x;
+    x = x - 1;
+}
